@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171A20">
+<title>街头识车 · 车标车型价格速查</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23E0362A'/%3E%3Cpath d='M10 36l4-12a5 5 0 0 1 4.7-3.3h26.6A5 5 0 0 1 50 24l4 12v10a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-3H20v3a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V36z' fill='%23fff'/%3E%3Ccircle cx='18' cy='42' r='4' fill='%23E0362A'/%3E%3Ccircle cx='46' cy='42' r='4' fill='%23E0362A'/%3E%3Cpath d='M22 32h20v4H22z' fill='%23E0362A'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#F3F5F7; --card:#FFFFFF; --ink:#171A20; --ink2:#5C6470; --ink3:#98A1AE;
+    --accent:#E0362A; --accent-soft:#FDECEA; --line:#E6E9ED; --blue:#2563EB; --green:#12B76A;
+    --radius:14px; --shadow:0 1px 2px rgba(23,26,32,.05);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{font-size:16px}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","HarmonyOS Sans SC","Noto Sans SC",sans-serif;
+    background:var(--bg); color:var(--ink); max-width:560px; margin:0 auto;
+    min-height:100dvh; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  /* ===== 顶部 ===== */
+  .app-header{
+    position:sticky; top:0; z-index:20; background:rgba(243,245,247,.92);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .app-header::after{
+    content:""; display:block; height:4px;
+    background:repeating-linear-gradient(-45deg,#E0362A 0 10px,#fff 10px 20px);
+    opacity:.9;
+  }
+  .header-inner{padding:14px 16px 10px}
+  .brand-row{display:flex; align-items:center; gap:8px}
+  .brand-badge{
+    width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .brand-badge svg{width:22px;height:22px}
+  .brand-title{font-size:20px;font-weight:800;letter-spacing:.5px;line-height:1.2}
+  .brand-sub{font-size:12px;color:var(--ink2);margin-top:2px}
+  /* ===== 搜索 ===== */
+  .search-wrap{padding:10px 16px 4px}
+  .search-box{
+    display:flex;align-items:center;gap:8px;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+    box-shadow:var(--shadow);
+  }
+  .search-box svg{width:18px;height:18px;color:var(--ink3);flex:none}
+  .search-box input{
+    flex:1;border:0;outline:0;background:transparent;font-size:15px;color:var(--ink);
+    font-family:inherit;
+  }
+  .search-box input::placeholder{color:var(--ink3)}
+  .search-clear{
+    flex:none;border:0;background:var(--bg);color:var(--ink2);font-size:12px;
+    border-radius:8px;padding:4px 8px;cursor:pointer;font-family:inherit;display:none;
+  }
+  .search-clear.show{display:block}
+  /* ===== 筛选 chips ===== */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink2);
+    font-size:13px;padding:7px 14px;border-radius:999px;cursor:pointer;font-family:inherit;
+    transition:all .15s;
+  }
+  .chip.active{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+  /* ===== 品牌网格 ===== */
+  .grid{padding:12px 16px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .brand-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 8px 12px;text-align:center;cursor:pointer;box-shadow:var(--shadow);
+    transition:transform .1s;position:relative;
+  }
+  .brand-card:active{transform:scale(.96)}
+  .brand-logo{
+    width:56px;height:56px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;
+    background:#fff;
+  }
+  .brand-logo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .brand-name{font-size:14px;font-weight:700}
+  .brand-meta{font-size:11px;color:var(--ink3);margin-top:3px}
+  .brand-tag{
+    position:absolute;top:8px;right:8px;font-size:10px;color:var(--ink2);
+    background:var(--bg);border-radius:6px;padding:2px 6px;
+  }
+  /* ===== 品牌详情 ===== */
+  .detail-header{
+    position:sticky;top:0;z-index:20;background:rgba(243,245,247,.94);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  }
+  .detail-header::after{
+    content:"";display:block;height:4px;
+    background:repeating-linear-gradient(-45deg,#E0362A 0 10px,#fff 10px 20px);opacity:.9;
+  }
+  .detail-top{display:flex;align-items:center;gap:6px;padding:12px 12px 10px}
+  .back-btn{
+    width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;
+  }
+  .back-btn svg{width:18px;height:18px;color:var(--ink)}
+  .detail-title{font-size:16px;font-weight:800;flex:1;text-align:center;margin-right:36px}
+  .hero{
+    display:flex;align-items:center;gap:14px;padding:18px 16px 14px;
+  }
+  .hero-logo{
+    width:88px;height:88px;flex:none;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);
+  }
+  .hero-logo img{max-width:76%;max-height:76%;object-fit:contain}
+  .hero-name{font-size:22px;font-weight:800}
+  .hero-tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .hero-tag{font-size:11px;padding:3px 8px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .hero-tag.blue{background:#EAF0FE;color:var(--blue)}
+  .hero-desc{font-size:12px;color:var(--ink2);line-height:1.55;margin-top:4px}
+  /* ===== 车型列表 ===== */
+  .models{padding:4px 16px 80px}
+  .models-head{
+    display:flex;align-items:baseline;justify-content:space-between;padding:10px 2px 8px;
+  }
+  .models-head b{font-size:14px}
+  .models-head span{font-size:11px;color:var(--ink3)}
+  .model-row{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:12px 12px 10px;margin-bottom:8px;box-shadow:var(--shadow);
+  }
+  .model-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .model-name{font-size:15px;font-weight:700}
+  .model-badges{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}
+  .m-badge{font-size:10px;padding:2px 7px;border-radius:6px;background:var(--bg);color:var(--ink2)}
+  .m-badge.ev{background:#EAF0FE;color:var(--blue)}
+  .model-price{font-size:16px;font-weight:800;color:var(--accent);white-space:nowrap}
+  .model-price small{font-size:11px;font-weight:500;color:var(--ink3);margin-left:3px}
+  .price-track{
+    margin-top:9px;height:5px;border-radius:3px;background:#EDEFF2;position:relative;
+  }
+  .price-fill{
+    position:absolute;left:0;top:0;bottom:0;border-radius:3px;
+    background:linear-gradient(90deg,#F2A29B,var(--accent));
+  }
+  .price-dot{
+    position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:#fff;
+    border:2.5px solid var(--accent);transform:translate(-50%,-50%);
+  }
+  .price-scale{display:flex;justify-content:space-between;font-size:9.5px;color:var(--ink3);margin-top:4px}
+  .model-note{font-size:11px;color:var(--ink3);margin-top:6px;line-height:1.5}
+  /* ===== 空态 ===== */
+  .empty{padding:60px 24px;text-align:center;color:var(--ink3)}
+  .empty .big{font-size:40px;font-weight:800;color:#D9DDE3;line-height:1}
+  .empty p{margin-top:10px;font-size:14px}
+  /* ===== 页脚 ===== */
+  .foot{
+    padding:0 16px 30px;text-align:center;font-size:11px;color:var(--ink3);line-height:1.7;
+  }
+  .foot b{color:var(--ink2)}
+  /* ===== 视图切换 ===== */
+  .view{display:none}
+  .view.show{display:block;animation:fadeIn .18s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  /* 桌面适配：居中卡片布局 */
+  @media (min-width:561px){
+    body{box-shadow:0 0 40px rgba(23,26,32,.08);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 视图：首页 ===== -->
+<div id="view-home" class="view">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand-badge">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 13l1.6-4.6A2.4 2.4 0 0 1 7.9 6.8h8.2a2.4 2.4 0 0 1 2.3 1.6L20 13v3.6a1 1 0 0 1-1 1h-1.4a1 1 0 0 1-1-1V15.4H7.4v1.2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V13z" fill="#fff"/><circle cx="7.6" cy="15.4" r="1.3" fill="#171A20"/><circle cx="16.4" cy="15.4" r="1.3" fill="#171A20"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">街头识车</div>
+          <div class="brand-sub">看到车 · 立刻认出品牌、型号和价格</div>
+        </div>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search-input" type="search" placeholder="搜品牌或车型，如：汉兰达 / su7" autocomplete="off">
+        <button id="search-clear" class="search-clear">清除</button>
+      </div>
+    </div>
+    <div class="chips" id="chip-brand"></div>
+    <div class="chips" id="chip-body"></div>
+  </header>
+  <main class="grid" id="brand-grid"></main>
+  <footer class="foot">
+    <div><b>价格说明</b>：均为厂商指导价区间（万元），2026-09 更新，仅供参考，实际以官方及经销商为准</div>
+    <div style="margin-top:4px">数据来源：各品牌官网 / 汽车之家 / 太平洋汽车 / 易车 / 车主之家</div>
+  </footer>
+</div>
+
+<!-- ===== 视图：品牌详情 ===== -->
+<div id="view-brand" class="view">
+  <header class="detail-header">
+    <div class="detail-top">
+      <button class="back-btn" id="back-btn" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="detail-title" id="detail-title">品牌</div>
+    </div>
+  </header>
+  <div id="brand-detail"></div>
+</div>
+
+<script>
+/* ===== 数据 ===== */
+const BRANDS = [
+ {id:"volkswagen",name:"大众",tag:"合资",origin:"德系",logo:"assets/logos/volkswagen.png",intro:"中国街头保有量最高的品牌，从桑塔纳到帕萨特都是街车经典。",models:[
+  {n:"朗逸",t:"轿车",p:"7.999-14.59万"},{n:"速腾",t:"轿车",p:"9.38-16.49万"},{n:"高尔夫",t:"轿车",p:"12.99-15.89万"},
+  {n:"迈腾",t:"轿车",p:"17.49-24.69万"},{n:"帕萨特",t:"轿车",p:"16.45-30.98万"},{n:"途观L",t:"SUV",p:"18.68-26.68万"},
+  {n:"途昂",t:"SUV",p:"28.90-31.99万"}]},
+ {id:"toyota",name:"丰田",tag:"合资",origin:"日系",logo:"assets/logos/toyota.png",intro:"省心耐用的代名词，卡罗拉与凯美瑞是街角最常见的丰田。",models:[
+  {n:"卡罗拉",t:"轿车",p:"11.68-15.58万"},{n:"卡罗拉锐放",t:"SUV",p:"12.68-15.98万"},{n:"凯美瑞",t:"轿车",p:"17.18-25.98万"},
+  {n:"RAV4荣放",t:"SUV",p:"16.98-23.88万"},{n:"汉兰达",t:"SUV",p:"24.98-32.58万"}]},
+ {id:"honda",name:"本田",tag:"合资",origin:"日系",logo:"assets/logos/honda.png",intro:"发动机与空间利用率见长，思域、雅阁是运动家轿代表。",models:[
+  {n:"型格",t:"轿车",p:"11.29万起"},{n:"思域",t:"轿车",p:"12.99-18.79万"},{n:"雅阁",t:"轿车",p:"17.98-21.48万"},
+  {n:"皓影",t:"SUV",p:"13.79-26.39万"},{n:"CR-V",t:"SUV",p:"18.59-24.99万"},{n:"奥德赛",t:"MPV",p:"17.58万起"}]},
+ {id:"nissan",name:"日产",tag:"合资",origin:"日系",logo:"assets/logos/nissan.png",intro:"轩逸常年霸榜的\"沙发厂\"，家用舒适取向。",models:[
+  {n:"轩逸",t:"轿车",p:"7.99-17.49万"},{n:"逍客",t:"SUV",p:"13.99-17.49万"},{n:"天籁",t:"轿车",p:"13.99-23.98万"},
+  {n:"奇骏",t:"SUV",p:"17.99-26.29万"},{n:"日产N7",t:"轿车",p:"14.89万起",e:1}]},
+ {id:"byd",name:"比亚迪",tag:"国产",origin:"中国",logo:"assets/logos/byd.png",intro:"全球新能源销冠，绿牌街车的半壁江山。",models:[
+  {n:"海鸥",t:"微型车",p:"7.38-8.98万",e:1},{n:"秦PLUS",t:"轿车",p:"7.98-17.98万",e:1},{n:"秦L",t:"轿车",p:"8.98-12.68万",e:1},
+  {n:"元PLUS",t:"SUV",p:"11.58-14.99万",e:1},{n:"宋Pro DM-i",t:"SUV",p:"10.28-13.38万",e:1},{n:"宋PLUS",t:"SUV",p:"13.58-17.58万",e:1},
+  {n:"汉",t:"轿车",p:"16.88-23.58万",e:1},{n:"唐",t:"SUV",p:"17.98-24.98万",e:1},{n:"海豹07",t:"轿车",p:"13.98万起",e:1}]},
+ {id:"geely",name:"吉利",tag:"国产",origin:"中国",logo:"assets/logos/geely.png",intro:"收购沃尔沃后的自主一哥，星越L是国产SUV明星。",models:[
+  {n:"帝豪",t:"轿车",p:"6.29-9.79万"},{n:"博越L",t:"SUV",p:"9.99-12.99万"},{n:"星越L",t:"SUV",p:"13.97-17.97万"}]},
+ {id:"changan",name:"长安",tag:"国产",origin:"中国",logo:"assets/logos/changan.png",intro:"CS75PLUS销量常青，设计越发年轻运动。",models:[
+  {n:"逸动",t:"轿车",p:"7.29-9.99万"},{n:"UNI-V",t:"轿车",p:"10.29-13.99万"},{n:"CS75PLUS",t:"SUV",p:"10.89-14.39万"}]},
+ {id:"haval",name:"哈弗",tag:"国产",origin:"中国",logo:"assets/logos/haval.png",intro:"长城旗下SUV专业户，H6是当之无愧的国民神车。",models:[
+  {n:"H6",t:"SUV",p:"9.89-14.39万"}]},
+ {id:"wuling",name:"五菱",tag:"国产",origin:"中国",logo:"assets/logos/wuling.png",intro:"人民需要什么就造什么，宏光MINIEV带火微型电车。",models:[
+  {n:"宏光MINIEV",t:"微型车",p:"3.28-9.99万",e:1},{n:"缤果",t:"微型车",p:"5.98-8.88万",e:1},{n:"星光",t:"轿车",p:"7.30-9.18万",e:1}]},
+ {id:"chery",name:"奇瑞",tag:"国产",origin:"中国",logo:"assets/logos/chery.png",intro:"出口大户，瑞虎系列SUV在海外同样畅销。",models:[
+  {n:"艾瑞泽8",t:"轿车",p:"10.09-13.69万"},{n:"瑞虎8",t:"SUV",p:"9.89-16.29万"}]},
+ {id:"hongqi",name:"红旗",tag:"国产",origin:"中国",logo:"assets/logos/hongqi.png",intro:"共和国长子，H5、HS5让豪华走入寻常百姓家。",models:[
+  {n:"H5",t:"轿车",p:"15.98-21.58万"},{n:"HS5",t:"SUV",p:"17.68-23.98万"},{n:"HS3",t:"SUV",p:"14.58-17.28万"}]},
+ {id:"buick",name:"别克",tag:"合资",origin:"美系",logo:"assets/logos/buick.png",intro:"GL8定义了商务MPV，君威主打高性价比。",models:[
+  {n:"威朗",t:"轿车",p:"12.89-15.89万"},{n:"君威",t:"轿车",p:"15.98-17.58万"},{n:"至境e7",t:"SUV",p:"15.99万起",e:1},
+  {n:"GL8",t:"MPV",p:"19.99-36.99万"}]},
+ {id:"hyundai",name:"现代",tag:"合资",origin:"韩系",logo:"assets/logos/hyundai.png",intro:"设计激进价格实在，伊兰特是国民家轿常青树。",models:[
+  {n:"伊兰特",t:"轿车",p:"9.98-12.38万"},{n:"沐飒",t:"SUV",p:"12.18万起"},{n:"途胜L",t:"SUV",p:"16.98-18.68万"}]},
+ {id:"ford",name:"福特",tag:"合资",origin:"美系",logo:"assets/logos/ford.png",intro:"蒙迪欧运动化转型，烈马带火硬派越野。",models:[
+  {n:"蒙迪欧",t:"轿车",p:"14.98-22.98万"},{n:"锐界L",t:"SUV",p:"22.98-30.98万"},{n:"烈马",t:"SUV",p:"29.98-49.88万"}]},
+ {id:"mazda",name:"马自达",tag:"合资",origin:"日系",logo:"assets/logos/mazda.png",intro:"人马一体的操控信仰，魂动设计独树一帜。",models:[
+  {n:"昂克赛拉",t:"轿车",p:"9.99-11.59万"},{n:"CX-5",t:"SUV",p:"约12.58万起"}]},
+ {id:"chevrolet",name:"雪佛兰",tag:"合资",origin:"美系",logo:"assets/logos/chevrolet.png",intro:"年轻运动的合资品牌，科鲁泽主打性价比。",models:[
+  {n:"科鲁泽",t:"轿车",p:"8.89-12.29万"}]},
+ {id:"peugeot",name:"标致",tag:"合资",origin:"法系",logo:"assets/logos/peugeot.png",intro:"浪漫法系设计，408颜值在线、驾驶轻快。",models:[
+  {n:"408",t:"轿车",p:"10.97-12.57万"}]},
+ {id:"mercedes-benz",name:"奔驰",tag:"豪华",origin:"德系",logo:"assets/logos/mercedes-benz.png",intro:"三叉星辉，豪华轿车的标杆，C/E/GLC是主力。",models:[
+  {n:"C级",t:"轿车",p:"29.99-34.56万"},{n:"E级",t:"轿车",p:"37.88-50.98万"},{n:"GLB",t:"SUV",p:"27.39万起"},{n:"GLC",t:"SUV",p:"35.18-46.28万"}]},
+ {id:"bmw",name:"宝马",tag:"豪华",origin:"德系",logo:"assets/logos/bmw.png",intro:"蓝天白云，操控乐趣的代名词，双肾格栅一眼可辨。",models:[
+  {n:"3系",t:"轿车",p:"25.80-33.80万"},{n:"5系",t:"轿车",p:"36.80万起",note:"起售价含纯电i5"},{n:"X3",t:"SUV",p:"31.80万起"},{n:"X5",t:"SUV",p:"59.80-67.80万"}]},
+ {id:"audi",name:"奥迪",tag:"豪华",origin:"德系",logo:"assets/logos/audi.png",intro:"四环科技感，A6L长期是商务行政标杆。",models:[
+  {n:"A4L",t:"轿车",p:"28.98-36.28万"},{n:"A6L",t:"轿车",p:"32.29-46.28万"},{n:"Q5L",t:"SUV",p:"30.98-39.98万"},{n:"Q4 e-tron",t:"SUV",p:"28.99-36.71万",e:1}]},
+ {id:"tesla",name:"特斯拉",tag:"豪华",origin:"美系",logo:"assets/logos/tesla.png",intro:"纯电先行者，Model 3/Y已是街头最熟悉的绿牌。",models:[
+  {n:"Model 3",t:"轿车",p:"23.55-33.95万",e:1},{n:"Model Y",t:"SUV",p:"26.35-31.35万",e:1}]},
+ {id:"lexus",name:"雷克萨斯",tag:"豪华",origin:"日系",logo:"assets/logos/lexus.png",intro:"匠心工艺与免费保养政策，ES是销量担当。",models:[
+  {n:"ES",t:"轿车",p:"29.99万起"},{n:"NX",t:"SUV",p:"35.59万起",e:1}]},
+ {id:"volvo",name:"沃尔沃",tag:"豪华",origin:"北欧",logo:"assets/logos/volvo.png",intro:"安全是沃尔沃的信仰，北欧冷淡风独树一帜。",models:[
+  {n:"S60",t:"轿车",p:"30.69万起"},{n:"XC60",t:"SUV",p:"23.99-39.69万"}]},
+ {id:"cadillac",name:"凯迪拉克",tag:"豪华",origin:"美系",logo:"assets/logos/cadillac.png",intro:"美式豪华与高性价比，CT5后驱操控有口碑。",models:[
+  {n:"CT5",t:"轿车",p:"27.97-34.59万"},{n:"XT5",t:"SUV",p:"35.27万起"},{n:"CT6",t:"轿车",p:"39.97万起"},{n:"锐歌LYRIQ",t:"SUV",p:"43.97万起",e:1}]},
+ {id:"porsche",name:"保时捷",tag:"豪华",origin:"德系",logo:"assets/logos/porsche.png",intro:"跑车之王，Macan是不少人的入门保时捷。",models:[
+  {n:"Macan",t:"SUV",p:"57.80-85.80万"},{n:"Cayenne",t:"SUV",p:"约94.80万起"}]},
+ {id:"lincoln",name:"林肯",tag:"豪华",origin:"美系",logo:"assets/logos/lincoln.png",intro:"美式大沙发，总统座驾的历史底蕴。",models:[
+  {n:"冒险家",t:"SUV",p:"23.58-34.58万"},{n:"航海家",t:"SUV",p:"30.58-46.88万"},{n:"林肯Z",t:"轿车",p:"23.58-36.58万"}]},
+ {id:"roewe",name:"荣威",tag:"国产",origin:"中国",logo:"assets/logos/roewe.png",intro:"上汽自主品牌，RX5是互联网汽车鼻祖。",models:[
+  {n:"RX5",t:"SUV",p:"9.99-11.99万"}]},
+ {id:"mg",name:"名爵",tag:"国产",origin:"中国",logo:"assets/logos/mg.png",intro:"英伦血统的自主品牌，主打年轻运动。",models:[
+  {n:"MG5",t:"轿车",p:"约6.79-9.89万"},{n:"MG4 EV",t:"轿车",p:"6.88-10.28万",e:1}]},
+ {id:"lynk-and-co",name:"领克",tag:"国产",origin:"中国",logo:"assets/logos/lynk-and-co.png",intro:"吉利与沃尔沃共同打造的高端品牌，个性潮流。",models:[
+  {n:"03",t:"轿车",p:"12.18-42.03万",note:"区间含03+高性能版"}]},
+ {id:"nio",name:"蔚来",tag:"新势力",origin:"中国",logo:"assets/logos/nio.png",intro:"换电服务独树一帜，国产高端纯电先行者。",models:[
+  {n:"ET5/ET5T",t:"轿车",p:"29.80万起",e:1},{n:"ES6",t:"SUV",p:"33.80万起",e:1},{n:"EC6",t:"SUV",p:"35.80万起",e:1}]},
+ {id:"li-auto",name:"理想",tag:"新势力",origin:"中国",logo:"assets/logos/li-auto.png",intro:"增程\"奶爸车\"，家庭大六座SUV标杆。",models:[
+  {n:"L6",t:"SUV",p:"24.98万起",e:1},{n:"i6",t:"SUV",p:"24.98-26.98万",e:1},{n:"L7",t:"SUV",p:"31.98-37.98万",e:1},
+  {n:"L8",t:"SUV",p:"36.98-42.98万",e:1},{n:"L9",t:"SUV",p:"45.98万起",e:1}]},
+ {id:"xpeng",name:"小鹏",tag:"新势力",origin:"中国",logo:"assets/logos/xpeng.png",intro:"智能驾驶见长，MONA系列把高阶智驾拉下神坛。",models:[
+  {n:"MONA M03",t:"轿车",p:"11.98-15.18万",e:1},{n:"G6",t:"SUV",p:"17.68万起",e:1},{n:"P7",t:"轿车",p:"20.38-30.18万",e:1},{n:"G9",t:"SUV",p:"24.88-27.88万",e:1}]},
+ {id:"zeekr",name:"极氪",tag:"新势力",origin:"中国",logo:"assets/logos/zeekr.png",intro:"吉利高端纯电，猎装轿跑001成功出圈。",models:[
+  {n:"007",t:"轿车",p:"20.39-24.39万",e:1},{n:"001",t:"轿车",p:"26.98-36.50万",e:1},{n:"9X",t:"SUV",p:"46.59-59.99万",e:1}]},
+ {id:"leapmotor",name:"零跑",tag:"新势力",origin:"中国",logo:"assets/logos/leapmotor.png",intro:"性价比卷王，C系列大空间低价。",models:[
+  {n:"C11",t:"SUV",p:"14.38-16.58万",e:1}]},
+ {id:"xiaomi",name:"小米",tag:"新势力",origin:"中国",logo:"assets/logos/xiaomi.svg",intro:"雷军的造车答卷，SU7与YU7热度爆棚。",models:[
+  {n:"SU7",t:"轿车",p:"21.99-30.39万",e:1},{n:"YU7",t:"SUV",p:"23.35-38.99万",e:1}]},
+ {id:"tank",name:"坦克",tag:"国产",origin:"中国",logo:"assets/logos/tank.svg",intro:"长城硬派越野品牌，方盒子造型辨识度极高。",models:[
+  {n:"300",t:"SUV",p:"19.98-24.48万"},{n:"400",t:"SUV",p:"24.98万起"},{n:"500",t:"SUV",p:"36.50万起"}]},
+ {id:"wey",name:"魏牌",tag:"国产",origin:"中国",logo:"assets/logos/wey.png",intro:"长城高端品牌，蓝山主打大六座插混SUV。",models:[
+  {n:"蓝山",t:"SUV",p:"23.98万起",e:1},{n:"高山",t:"MPV",p:"33.18万起",e:1}]},
+ {id:"skoda",name:"斯柯达",tag:"合资",origin:"捷克",logo:"assets/logos/skoda.png",intro:"捷克国民品牌，被视作大众的性价比平替。",models:[
+  {n:"柯米克GT",t:"SUV",p:"11.19万起"},{n:"柯迪亚克",t:"SUV",p:"17.79-26.99万"}]},
+ {id:"infiniti",name:"英菲尼迪",tag:"豪华",origin:"日系",logo:"assets/logos/infiniti.png",intro:"日产高端品牌，QX50优雅耐看。",models:[
+  {n:"QX50",t:"SUV",p:"35.08-39.18万"}]},
+ {id:"gac-group",name:"广汽传祺",tag:"国产",origin:"中国",logo:"assets/logos/gac-group.png",intro:"M8稳坐国产MPV头部，影豹运动出圈。",models:[
+  {n:"影豹",t:"轿车",p:"11.80-15.80万"},{n:"GS8",t:"SUV",p:"15.98万起"},{n:"M8",t:"MPV",p:"22.98万起"}]},
+ {id:"jetour",name:"捷途",tag:"国产",origin:"中国",logo:"assets/logos/jetour.svg",intro:"奇瑞旗下\"旅行+\"品牌，旅行者方盒子热销。",models:[
+  {n:"旅行者",t:"SUV",p:"13.99-23.99万"}]}
+];
+
+/* ===== 状态 ===== */
+const state = {view:"home", brandId:null, q:"", brandTag:"全部", bodyTag:"全部"};
+const $ = s => document.querySelector(s);
+const BRAND_TAGS = ["全部","豪华","合资","国产","新势力"];
+const BODY_TAGS = ["全部","轿车","SUV","MPV","微型车"];
+
+function fmt(n){ return n % 1 === 0 ? n : (Math.round(n*100)/100); }
+function priceMin(p){
+  const m = String(p).replace(/[约\s]/g,"").match(/(\d+(?:\.\d+)?)/);
+  return m ? parseFloat(m[1]) : 0;
+}
+function brandRange(b){
+  const mins=[], maxs=[];
+  b.models.forEach(m=>{
+    mins.push(priceMin(m.p));
+    const s = String(m.p).replace(/[约\s]/g,"");
+    const mm = s.match(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)万/);
+    maxs.push(mm ? parseFloat(mm[2]) : parseFloat((s.match(/(\d+(?:\.\d+)?)/)||[])[1]||0));
+  });
+  return [Math.min(...mins), Math.max(...maxs)];
+}
+function filteredBrands(){
+  const q = state.q.trim().toLowerCase();
+  return BRANDS.filter(b=>{
+    if(state.brandTag!=="全部" && b.tag!==state.brandTag) return false;
+    if(state.bodyTag!=="全部" && !b.models.some(m=>m.t===state.bodyTag)) return false;
+    if(q){
+      return b.name.toLowerCase().includes(q) || b.id.includes(q) ||
+        b.models.some(m=>m.n.toLowerCase().includes(q));
+    }
+    return true;
+  });
+}
+
+/* ===== 渲染 ===== */
+function renderChips(){
+  $("#chip-brand").innerHTML = BRAND_TAGS.map(t=>`<button class="chip${state.brandTag===t?" active":""}" data-bt="${t}">${t}</button>`).join("");
+  $("#chip-body").innerHTML = BODY_TAGS.map(t=>`<button class="chip${state.bodyTag===t?" active":""}" data-body="${t}">${t}</button>`).join("");
+}
+function renderGrid(){
+  const list = filteredBrands();
+  const grid = $("#brand-grid");
+  if(!list.length){
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="big">?</div><p>没找到相关品牌或车型<br>换个关键词试试</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(b=>{
+    const [mn,mx] = brandRange(b);
+    const r = mn===mx ? fmt(mn)+"万起" : fmt(mn)+"-"+fmt(mx)+"万";
+    return `<button class="brand-card" data-id="${b.id}">
+      <span class="brand-tag">${b.tag}</span>
+      <div class="brand-logo"><img src="${b.logo}" alt="${b.name}车标" loading="lazy"></div>
+      <div class="brand-name">${b.name}</div>
+      <div class="brand-meta">${b.models.length}款车型 · ${r}</div>
+    </button>`;
+  }).join("");
+}
+function renderHome(){
+  renderChips();
+  renderGrid();
+  $("#search-clear").classList.toggle("show", !!state.q);
+}
+function renderDetail(id){
+  const b = BRANDS.find(x=>x.id===id);
+  if(!b){ location.hash = ""; return; }
+  $("#detail-title").textContent = b.name;
+  const modelsHtml = b.models.map(m=>{
+    const ev = m.e ? `<span class="m-badge ev">新能源</span>` : "";
+    const pct = Math.min(priceMin(m.p),100);
+    return `<div class="model-row">
+      <div class="model-line">
+        <div>
+          <div class="model-name">${m.n}</div>
+          <div class="model-badges"><span class="m-badge">${m.t}</span>${ev}</div>
+        </div>
+        <div class="model-price">${m.p}<small>指导价</small></div>
+      </div>
+      <div class="price-track">
+        <div class="price-fill" style="width:${pct}%"></div>
+        <div class="price-dot" style="left:${pct}%"></div>
+      </div>
+      <div class="price-scale"><span>0</span><span>50万</span><span>100万</span></div>
+      ${m.note?`<div class="model-note">${m.note}</div>`:""}
+    </div>`;
+  }).join("");
+  $("#brand-detail").innerHTML = `
+    <div class="hero">
+      <div class="hero-logo"><img src="${b.logo}" alt="${b.name}车标"></div>
+      <div>
+        <div class="hero-name">${b.name}</div>
+        <div class="hero-tags"><span class="hero-tag">${b.tag}</span><span class="hero-tag blue">${b.origin}</span></div>
+        <div class="hero-desc">${b.intro}</div>
+      </div>
+    </div>
+    <div class="models">
+      <div class="models-head"><b>在售热门车型</b><span>${b.models.length}款 · 指导价区间</span></div>
+      ${modelsHtml}
+    </div>`;
+}
+
+/* ===== 路由 ===== */
+function route(){
+  const h = location.hash;
+  if(h.startsWith("#/brand/")){
+    const id = h.replace("#/brand/","");
+    state.view="brand"; state.brandId=id;
+    $("#view-home").classList.remove("show");
+    $("#view-brand").classList.add("show");
+    renderDetail(id);
+  }else{
+    state.view="home";
+    $("#view-brand").classList.remove("show");
+    $("#view-home").classList.add("show");
+    renderHome();
+  }
+  window.scrollTo(0,0);
+}
+
+/* ===== 事件 ===== */
+document.addEventListener("click", e=>{
+  const card = e.target.closest(".brand-card");
+  if(card){ location.hash = "#/brand/"+card.dataset.id; return; }
+  const bt = e.target.closest("[data-bt]");
+  if(bt){ state.brandTag = bt.dataset.bt; renderChips(); renderGrid(); return; }
+  const bd = e.target.closest("[data-body]");
+  if(bd){ state.bodyTag = bd.dataset.body; renderChips(); renderGrid(); return; }
+  if(e.target.closest("#back-btn")){
+    if(history.length>1){ history.back(); }else{ location.hash=""; }
+    return;
+  }
+  if(e.target.closest("#search-clear")){
+    state.q=""; $("#search-input").value=""; renderHome();
+    $("#search-input").focus();
+  }
+});
+$("#search-input").addEventListener("input", e=>{
+  state.q = e.target.value;
+  renderGrid();
+  $("#search-clear").classList.toggle("show", !!state.q);
+});
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>

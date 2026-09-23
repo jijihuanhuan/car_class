@@ -1,0 +1,5 @@
+# 运行时/临时文件
+_work/
+_shots/
+.DS_Store
+Thumbs.db
