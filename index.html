@@ -76,9 +76,14 @@
   .brand-card:active{transform:scale(.96)}
   .brand-logo{
     width:56px;height:56px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;
-    background:#fff;
+    background:#fff;border-radius:12px;
   }
   .brand-logo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .logo-txt{
+    width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+    color:#fff;background:linear-gradient(135deg,#3A4150,#171A20);
+    border-radius:12px;font-size:22px;font-weight:800;letter-spacing:.5px;
+  }
   .brand-name{font-size:14px;font-weight:700}
   .brand-meta{font-size:11px;color:var(--ink3);margin-top:3px}
   .brand-tag{
@@ -107,8 +112,10 @@
   .hero-logo{
     width:88px;height:88px;flex:none;background:var(--card);border:1px solid var(--line);
     border-radius:18px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);
+    overflow:hidden;
   }
   .hero-logo img{max-width:76%;max-height:76%;object-fit:contain}
+  .hero-logo .logo-txt{border-radius:16px;font-size:36px}
   .hero-name{font-size:22px;font-weight:800}
   .hero-tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
   .hero-tag{font-size:11px;padding:3px 8px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-weight:600}
@@ -192,8 +199,8 @@
   </header>
   <main class="grid" id="brand-grid"></main>
   <footer class="foot">
-    <div><b>价格说明</b>：均为厂商指导价区间（万元），2026-09 更新，仅供参考，实际以官方及经销商为准</div>
-    <div style="margin-top:4px">数据来源：各品牌官网 / 汽车之家 / 太平洋汽车 / 易车 / 车主之家</div>
+    <div><b>价格说明</b>：均为厂商指导价区间（万元），2026-12 更新，仅供参考，实际以官方及经销商为准；标"约"为估算值</div>
+    <div style="margin-top:4px">数据来源：各品牌官网 / 汽车之家 / 太平洋汽车 / 易车 / 车主之家 / 懂车帝</div>
   </footer>
 </div>
 
@@ -213,97 +220,244 @@
 <script>
 /* ===== 数据 ===== */
 const BRANDS = [
+ /* ---------- 合资 ---------- */
  {id:"volkswagen",name:"大众",tag:"合资",origin:"德系",logo:"assets/logos/volkswagen.png",intro:"中国街头保有量最高的品牌，从桑塔纳到帕萨特都是街车经典。",models:[
-  {n:"朗逸",t:"轿车",p:"7.999-14.59万"},{n:"速腾",t:"轿车",p:"9.38-16.49万"},{n:"高尔夫",t:"轿车",p:"12.99-15.89万"},
-  {n:"迈腾",t:"轿车",p:"17.49-24.69万"},{n:"帕萨特",t:"轿车",p:"16.45-30.98万"},{n:"途观L",t:"SUV",p:"18.68-26.68万"},
-  {n:"途昂",t:"SUV",p:"28.90-31.99万"}]},
+  {n:"朗逸",t:"轿车",p:"8.38万起",note:"朗逸新锐限时6.98万起"},{n:"宝来",t:"轿车",p:"11.29万起"},{n:"速腾",t:"轿车",p:"11.49万起",note:"新款速腾L限时价"},
+  {n:"高尔夫",t:"轿车",p:"12.99-15.89万"},{n:"迈腾",t:"轿车",p:"17.99万起"},{n:"帕萨特",t:"轿车",p:"15.99万起"},
+  {n:"途岳",t:"SUV",p:"10.99万起"},{n:"途观L",t:"SUV",p:"14.29万起"},{n:"途观L Pro",t:"SUV",p:"19.29万起"},
+  {n:"途昂",t:"SUV",p:"28.90-31.99万"},{n:"ID.3",t:"轿车",p:"约12.99万起",e:1},{n:"ID.4 X",t:"SUV",p:"约14.99万起",e:1},
+  {n:"威然",t:"MPV",p:"19.99万起"}]},
  {id:"toyota",name:"丰田",tag:"合资",origin:"日系",logo:"assets/logos/toyota.png",intro:"省心耐用的代名词，卡罗拉与凯美瑞是街角最常见的丰田。",models:[
-  {n:"卡罗拉",t:"轿车",p:"11.68-15.58万"},{n:"卡罗拉锐放",t:"SUV",p:"12.68-15.98万"},{n:"凯美瑞",t:"轿车",p:"17.18-25.98万"},
-  {n:"RAV4荣放",t:"SUV",p:"16.98-23.88万"},{n:"汉兰达",t:"SUV",p:"24.98-32.58万"}]},
+  {n:"卡罗拉",t:"轿车",p:"11.68-15.58万"},{n:"凯美瑞",t:"轿车",p:"17.18-25.98万"},{n:"亚洲龙",t:"轿车",p:"17.48-25.68万"},
+  {n:"锋兰达",t:"SUV",p:"13.28-17.28万"},{n:"卡罗拉锐放",t:"SUV",p:"12.68-15.98万"},{n:"RAV4荣放",t:"SUV",p:"16.98-22.88万"},
+  {n:"威兰达",t:"SUV",p:"约16.98万起"},{n:"汉兰达",t:"SUV",p:"24.98万起"},{n:"普拉多",t:"SUV",p:"44.98-55.98万"},
+  {n:"赛那",t:"MPV",p:"约29.98万起"},{n:"bZ3",t:"轿车",p:"10.98-19.98万",e:1}]},
  {id:"honda",name:"本田",tag:"合资",origin:"日系",logo:"assets/logos/honda.png",intro:"发动机与空间利用率见长，思域、雅阁是运动家轿代表。",models:[
-  {n:"型格",t:"轿车",p:"11.29万起"},{n:"思域",t:"轿车",p:"12.99-18.79万"},{n:"雅阁",t:"轿车",p:"17.98-21.48万"},
-  {n:"皓影",t:"SUV",p:"13.79-26.39万"},{n:"CR-V",t:"SUV",p:"18.59-24.99万"},{n:"奥德赛",t:"MPV",p:"17.58万起"}]},
+  {n:"飞度",t:"轿车",p:"约8.68-10.88万"},{n:"型格",t:"轿车",p:"11.29万起"},{n:"思域",t:"轿车",p:"9.79-18.79万"},
+  {n:"雅阁",t:"轿车",p:"17.98-21.48万"},{n:"缤智",t:"SUV",p:"11.98-13.58万"},{n:"皓影",t:"SUV",p:"13.79-26.39万"},
+  {n:"CR-V",t:"SUV",p:"18.59-24.99万"},{n:"冠道",t:"SUV",p:"22.48-33.28万"},{n:"奥德赛",t:"MPV",p:"17.58万起"}]},
  {id:"nissan",name:"日产",tag:"合资",origin:"日系",logo:"assets/logos/nissan.png",intro:"轩逸常年霸榜的\"沙发厂\"，家用舒适取向。",models:[
-  {n:"轩逸",t:"轿车",p:"7.99-17.49万"},{n:"逍客",t:"SUV",p:"13.99-17.49万"},{n:"天籁",t:"轿车",p:"13.99-23.98万"},
-  {n:"奇骏",t:"SUV",p:"17.99-26.29万"},{n:"日产N7",t:"轿车",p:"14.89万起",e:1}]},
- {id:"byd",name:"比亚迪",tag:"国产",origin:"中国",logo:"assets/logos/byd.png",intro:"全球新能源销冠，绿牌街车的半壁江山。",models:[
-  {n:"海鸥",t:"微型车",p:"7.38-8.98万",e:1},{n:"秦PLUS",t:"轿车",p:"7.98-17.98万",e:1},{n:"秦L",t:"轿车",p:"8.98-12.68万",e:1},
-  {n:"元PLUS",t:"SUV",p:"11.58-14.99万",e:1},{n:"宋Pro DM-i",t:"SUV",p:"10.28-13.38万",e:1},{n:"宋PLUS",t:"SUV",p:"13.58-17.58万",e:1},
-  {n:"汉",t:"轿车",p:"16.88-23.58万",e:1},{n:"唐",t:"SUV",p:"17.98-24.98万",e:1},{n:"海豹07",t:"轿车",p:"13.98万起",e:1}]},
- {id:"geely",name:"吉利",tag:"国产",origin:"中国",logo:"assets/logos/geely.png",intro:"收购沃尔沃后的自主一哥，星越L是国产SUV明星。",models:[
-  {n:"帝豪",t:"轿车",p:"6.29-9.79万"},{n:"博越L",t:"SUV",p:"9.99-12.99万"},{n:"星越L",t:"SUV",p:"13.97-17.97万"}]},
- {id:"changan",name:"长安",tag:"国产",origin:"中国",logo:"assets/logos/changan.png",intro:"CS75PLUS销量常青，设计越发年轻运动。",models:[
-  {n:"逸动",t:"轿车",p:"7.29-9.99万"},{n:"UNI-V",t:"轿车",p:"10.29-13.99万"},{n:"CS75PLUS",t:"SUV",p:"10.89-14.39万"}]},
- {id:"haval",name:"哈弗",tag:"国产",origin:"中国",logo:"assets/logos/haval.png",intro:"长城旗下SUV专业户，H6是当之无愧的国民神车。",models:[
-  {n:"H6",t:"SUV",p:"9.89-14.39万"}]},
- {id:"wuling",name:"五菱",tag:"国产",origin:"中国",logo:"assets/logos/wuling.png",intro:"人民需要什么就造什么，宏光MINIEV带火微型电车。",models:[
-  {n:"宏光MINIEV",t:"微型车",p:"3.28-9.99万",e:1},{n:"缤果",t:"微型车",p:"5.98-8.88万",e:1},{n:"星光",t:"轿车",p:"7.30-9.18万",e:1}]},
- {id:"chery",name:"奇瑞",tag:"国产",origin:"中国",logo:"assets/logos/chery.png",intro:"出口大户，瑞虎系列SUV在海外同样畅销。",models:[
-  {n:"艾瑞泽8",t:"轿车",p:"10.09-13.69万"},{n:"瑞虎8",t:"SUV",p:"9.89-16.29万"}]},
- {id:"hongqi",name:"红旗",tag:"国产",origin:"中国",logo:"assets/logos/hongqi.png",intro:"共和国长子，H5、HS5让豪华走入寻常百姓家。",models:[
-  {n:"H5",t:"轿车",p:"15.98-21.58万"},{n:"HS5",t:"SUV",p:"17.68-23.98万"},{n:"HS3",t:"SUV",p:"14.58-17.28万"}]},
- {id:"buick",name:"别克",tag:"合资",origin:"美系",logo:"assets/logos/buick.png",intro:"GL8定义了商务MPV，君威主打高性价比。",models:[
-  {n:"威朗",t:"轿车",p:"12.89-15.89万"},{n:"君威",t:"轿车",p:"15.98-17.58万"},{n:"至境e7",t:"SUV",p:"15.99万起",e:1},
-  {n:"GL8",t:"MPV",p:"19.99-36.99万"}]},
+  {n:"骐达",t:"轿车",p:"8.99-12.39万"},{n:"轩逸",t:"轿车",p:"7.99-17.49万"},{n:"天籁",t:"轿车",p:"13.99-23.98万"},
+  {n:"劲客",t:"SUV",p:"8.98-10.38万"},{n:"逍客",t:"SUV",p:"13.99-17.49万"},{n:"奇骏",t:"SUV",p:"17.99-26.29万"},
+  {n:"探陆",t:"SUV",p:"约23.98万起"},{n:"日产N7",t:"轿车",p:"14.89万起",e:1}]},
+ {id:"buick",name:"别克",tag:"合资",origin:"美系",logo:"assets/logos/buick.png",intro:"GL8定义了商务MPV，君越限时价下探到15万内。",models:[
+  {n:"威朗",t:"轿车",p:"12.89-15.89万"},{n:"君威",t:"轿车",p:"15.98-17.58万"},{n:"君越",t:"轿车",p:"20.99-23.99万",note:"限时权益价14.99万起"},
+  {n:"至境e7",t:"SUV",p:"15.99万起",e:1},{n:"昂科威Plus",t:"SUV",p:"约22.99万起"},{n:"GL8",t:"MPV",p:"19.99-36.99万"},
+  {n:"世纪CENTURY",t:"MPV",p:"53.99万起"}]},
  {id:"hyundai",name:"现代",tag:"合资",origin:"韩系",logo:"assets/logos/hyundai.png",intro:"设计激进价格实在，伊兰特是国民家轿常青树。",models:[
-  {n:"伊兰特",t:"轿车",p:"9.98-12.38万"},{n:"沐飒",t:"SUV",p:"12.18万起"},{n:"途胜L",t:"SUV",p:"16.98-18.68万"}]},
+  {n:"伊兰特",t:"轿车",p:"9.98万起"},{n:"沐飒",t:"SUV",p:"12.18万起"},{n:"途胜L",t:"SUV",p:"16.98-18.68万"},
+  {n:"胜达",t:"SUV",p:"18.58万起",note:"置换尊享价"},{n:"库斯途",t:"MPV",p:"17.18万起"}]},
+ {id:"kia",name:"起亚",tag:"合资",origin:"韩系",logo:"assets/logos/kia.png",intro:"换新标后设计大变样，赛图斯、K3主打10万级市场。",models:[
+  {n:"焕驰",t:"轿车",p:"6.69万起"},{n:"K3",t:"轿车",p:"9.73-11.53万"},{n:"K5",t:"轿车",p:"13.98万起"},
+  {n:"奕跑",t:"SUV",p:"7.98-8.38万"},{n:"赛图斯",t:"SUV",p:"10.99-15.99万"},{n:"狮铂拓界",t:"SUV",p:"15.49-21.79万"},
+  {n:"嘉华",t:"MPV",p:"28.89万起"},{n:"EV5",t:"SUV",p:"约14.98万起",e:1}]},
  {id:"ford",name:"福特",tag:"合资",origin:"美系",logo:"assets/logos/ford.png",intro:"蒙迪欧运动化转型，烈马带火硬派越野。",models:[
-  {n:"蒙迪欧",t:"轿车",p:"14.98-22.98万"},{n:"锐界L",t:"SUV",p:"22.98-30.98万"},{n:"烈马",t:"SUV",p:"29.98-49.88万"}]},
+  {n:"蒙迪欧",t:"轿车",p:"14.98万起"},{n:"领睿",t:"SUV",p:"9.88万起"},{n:"锐际",t:"SUV",p:"16.98万起"},
+  {n:"锐界L",t:"SUV",p:"22.98-29.98万"},{n:"探险者",t:"SUV",p:"30.98-35.98万"},{n:"烈马",t:"SUV",p:"31.58万起"}]},
  {id:"mazda",name:"马自达",tag:"合资",origin:"日系",logo:"assets/logos/mazda.png",intro:"人马一体的操控信仰，魂动设计独树一帜。",models:[
-  {n:"昂克赛拉",t:"轿车",p:"9.99-11.59万"},{n:"CX-5",t:"SUV",p:"约12.58万起"}]},
+  {n:"昂克赛拉",t:"轿车",p:"8.99-11.59万"},{n:"CX-5",t:"SUV",p:"12.58-15.38万"},{n:"EZ-60",t:"SUV",p:"13.99-15.98万",e:1}]},
  {id:"chevrolet",name:"雪佛兰",tag:"合资",origin:"美系",logo:"assets/logos/chevrolet.png",intro:"年轻运动的合资品牌，科鲁泽主打性价比。",models:[
   {n:"科鲁泽",t:"轿车",p:"8.89-12.29万"}]},
  {id:"peugeot",name:"标致",tag:"合资",origin:"法系",logo:"assets/logos/peugeot.png",intro:"浪漫法系设计，408颜值在线、驾驶轻快。",models:[
   {n:"408",t:"轿车",p:"10.97-12.57万"}]},
+ {id:"citroen",name:"雪铁龙",tag:"合资",origin:"法系",logo:"assets/logos/citroen.png",intro:"双人字齿轮标，凡尔赛C5 X跨界造型辨识度高。",models:[
+  {n:"凡尔赛C5 X",t:"轿车",p:"14.17-18.67万",note:"限时一口价11.37万起"}]},
+ {id:"skoda",name:"斯柯达",tag:"合资",origin:"捷克",logo:"assets/logos/skoda.png",intro:"捷克国民品牌，被视作大众的性价比平替。",models:[
+  {n:"柯米克GT",t:"SUV",p:"11.19万起"},{n:"柯迪亚克",t:"SUV",p:"17.79-26.99万"}]},
+ {id:"jetta",name:"捷达",tag:"合资",origin:"德系",logo:"assets/logos/jetta.png",intro:"从经典车型独立成品牌，大众技术、价格亲民。",models:[
+  {n:"VA3",t:"轿车",p:"约6.58-9.88万"},{n:"VS5",t:"SUV",p:"8.79-12.19万"},{n:"VS7",t:"SUV",p:"约9.79万起"}]},
+ {id:"jeep",name:"Jeep",tag:"合资",origin:"美系·进口",logo:"assets/logos/jeep.png",intro:"越野鼻祖，七孔格栅一眼可辨，国内现售进口车型。",models:[
+  {n:"牧马人",t:"SUV",p:"49.99-59.99万"},{n:"大切诺基4xe",t:"SUV",p:"59.99-64.99万",e:1}]},
+ /* ---------- 国产 ---------- */
+ {id:"byd",name:"比亚迪",tag:"国产",origin:"中国",logo:"assets/logos/byd.png",intro:"全球新能源销冠，绿牌街车的半壁江山。",models:[
+  {n:"海鸥",t:"微型车",p:"6.59-9.99万",e:1},{n:"海豚",t:"微型车",p:"9.98-12.98万",e:1},{n:"秦PLUS",t:"轿车",p:"7.98-10.09万",e:1},
+  {n:"秦L",t:"轿车",p:"9.68-15.58万",e:1},{n:"秦MAX",t:"轿车",p:"9.99-14.39万",e:1},{n:"海豹07 DM-i",t:"轿车",p:"14.98-18.68万",e:1},
+  {n:"汉",t:"轿车",p:"16.98-21.58万",e:1},{n:"汉L",t:"轿车",p:"20.98-27.98万",e:1},{n:"元UP",t:"SUV",p:"7.48-11.98万",e:1},
+  {n:"元PLUS",t:"SUV",p:"11.58-14.99万",e:1},{n:"宋Pro DM-i",t:"SUV",p:"10.28-13.38万",e:1},{n:"海狮05 DM-i",t:"SUV",p:"9.79-12.79万",e:1},
+  {n:"宋PLUS",t:"SUV",p:"13.58-17.58万",e:1},{n:"宋Ultra",t:"SUV",p:"15.99-16.99万",e:1},{n:"唐",t:"SUV",p:"18.79-23.99万",e:1}]},
+ {id:"geely",name:"吉利",tag:"国产",origin:"中国",logo:"assets/logos/geely.png",intro:"收购沃尔沃后的自主一哥，星越L是国产SUV明星。",models:[
+  {n:"帝豪",t:"轿车",p:"6.29-9.79万"},{n:"星瑞",t:"轿车",p:"9.37-13.87万"},{n:"博越L",t:"SUV",p:"9.99-13.69万"},
+  {n:"星越L",t:"SUV",p:"13.97-17.97万"}]},
+ {id:"geely-galaxy",name:"吉利银河",tag:"国产",origin:"中国",logo:"assets/logos/geely-galaxy.svg",intro:"吉利新能源序列，星愿上市即成爆款小车。",models:[
+  {n:"星愿",t:"微型车",p:"6.48-9.48万",e:1},{n:"银河L6",t:"轿车",p:"7.98-10.68万",e:1},{n:"银河A7",t:"轿车",p:"9.78-13.18万",e:1},
+  {n:"银河E8",t:"轿车",p:"16.18-19.88万",e:1},{n:"银河E5",t:"SUV",p:"10.98-14.58万",e:1},{n:"星舰7",t:"SUV",p:"10.18-14.28万",e:1},
+  {n:"银河M7",t:"SUV",p:"11.98万起",e:1},{n:"银河M8",t:"SUV",p:"18.98-22.58万",e:1},{n:"银河战舰700",t:"SUV",p:"17.98万起",e:1}]},
+ {id:"changan",name:"长安",tag:"国产",origin:"中国",logo:"assets/logos/changan.png",intro:"CS75PLUS销量常青，设计越发年轻运动。",models:[
+  {n:"Lumin",t:"微型车",p:"5.29-5.99万",e:1},{n:"逸动",t:"轿车",p:"7.29-9.99万"},{n:"UNI-V",t:"轿车",p:"10.29-13.99万"},
+  {n:"CS55PLUS",t:"SUV",p:"约9.29-12.59万"},{n:"CS75PLUS",t:"SUV",p:"10.89-14.39万"},{n:"启源Q05",t:"SUV",p:"7.99-11.49万",e:1}]},
+ {id:"haval",name:"哈弗",tag:"国产",origin:"中国",logo:"assets/logos/haval.png",intro:"长城旗下SUV专业户，H6是当之无愧的国民神车。",models:[
+  {n:"H6",t:"SUV",p:"9.89-14.39万"},{n:"大狗",t:"SUV",p:"约12.39-14.99万"},{n:"枭龙MAX",t:"SUV",p:"约13.98万起",e:1},
+  {n:"H9",t:"SUV",p:"约20.98-27.98万"}]},
+ {id:"wuling",name:"五菱",tag:"国产",origin:"中国",logo:"assets/logos/wuling.png",intro:"人民需要什么就造什么，宏光MINIEV带火微型电车。",models:[
+  {n:"宏光MINIEV",t:"微型车",p:"3.58-5.58万",e:1},{n:"缤果",t:"微型车",p:"5.68-8.88万",e:1},{n:"星光",t:"轿车",p:"7.30-9.18万",e:1},
+  {n:"星光560",t:"SUV",p:"7.58万起",e:1},{n:"星光730",t:"MPV",p:"8.38万起",e:1},{n:"华境S",t:"SUV",p:"17.58-20.38万",e:1}]},
+ {id:"chery",name:"奇瑞",tag:"国产",origin:"中国",logo:"assets/logos/chery.png",intro:"出口大户，瑞虎系列SUV在海外同样畅销。",models:[
+  {n:"艾瑞泽8",t:"轿车",p:"10.09-13.69万"},{n:"瑞虎8",t:"SUV",p:"9.89-16.29万"},{n:"风云T7",t:"SUV",p:"9.79万起",e:1},
+  {n:"风云A9L",t:"轿车",p:"12.69-21.39万",e:1}]},
+ {id:"exeed",name:"星途",tag:"国产",origin:"中国",logo:"assets/logos/exeed.png",intro:"奇瑞高端品牌，星纪元系列对标新势力。",models:[
+  {n:"凌云",t:"SUV",p:"约12.99万起"},{n:"瑶光C-DM",t:"SUV",p:"15.99万起",e:1},{n:"揽月",t:"SUV",p:"18.99万起"},
+  {n:"星纪元ET",t:"SUV",p:"18.98-31.98万",e:1},{n:"星途ES",t:"轿车",p:"19.99万起",e:1}]},
+ {id:"icar",name:"iCAR",tag:"国产",origin:"中国",logo:"assets/logos/icar.svg",intro:"奇瑞旗下年轻新能源品牌，方盒子V23造型出圈。",models:[
+  {n:"iCAR 03",t:"SUV",p:"约10.98万起",e:1},{n:"iCAR V23",t:"SUV",p:"约13.98万起",e:1}]},
+ {id:"hongqi",name:"红旗",tag:"国产",origin:"中国",logo:"assets/logos/hongqi.png",intro:"共和国长子，H5、HS5让豪华走入寻常百姓家。",models:[
+  {n:"H5",t:"轿车",p:"15.98-21.58万"},{n:"H9",t:"轿车",p:"约30.98万起"},{n:"HS3",t:"SUV",p:"14.58-17.28万"},
+  {n:"HS5",t:"SUV",p:"17.68-23.98万"},{n:"E-QM5",t:"轿车",p:"8.98-20.18万",e:1,note:"网约车主力车型"}]},
+ {id:"gac-group",name:"广汽传祺",tag:"国产",origin:"中国",logo:"assets/logos/gac-group.png",intro:"M8稳坐国产MPV头部，影豹运动出圈。",models:[
+  {n:"影豹",t:"轿车",p:"11.80-15.80万"},{n:"GS8",t:"SUV",p:"15.98万起"},{n:"M6",t:"MPV",p:"9.98-12.98万"},
+  {n:"M8",t:"MPV",p:"18.98-23.98万"},{n:"向往M8",t:"MPV",p:"30.99万起",e:1},{n:"E8",t:"MPV",p:"18.98-23.88万",e:1},
+  {n:"E9",t:"MPV",p:"32.28万起",e:1}]},
+ {id:"roewe",name:"荣威",tag:"国产",origin:"中国",logo:"assets/logos/roewe.png",intro:"上汽自主品牌，RX5是互联网汽车鼻祖。",models:[
+  {n:"i5",t:"轿车",p:"约6.89-9.09万"},{n:"RX5",t:"SUV",p:"9.99-11.99万"},{n:"D7 DMH",t:"轿车",p:"12.38-14.38万",e:1}]},
+ {id:"mg",name:"名爵",tag:"国产",origin:"中国",logo:"assets/logos/mg.png",intro:"英伦血统的自主品牌，主打年轻运动，出口欧洲热门。",models:[
+  {n:"MG5",t:"轿车",p:"约6.79-9.89万"},{n:"MG7",t:"轿车",p:"14.35-17.89万"},{n:"MG4 EV",t:"轿车",p:"6.88-10.28万",e:1},
+  {n:"MG 07",t:"轿车",p:"10.89-15.99万",e:1}]},
+ {id:"lynk-and-co",name:"领克",tag:"国产",origin:"中国",logo:"assets/logos/lynk-and-co.png",intro:"吉利与沃尔沃共同打造的高端品牌，个性潮流。",models:[
+  {n:"03",t:"轿车",p:"12.18-42.03万",note:"区间含03+高性能版"},{n:"06",t:"SUV",p:"约10.86万起"},
+  {n:"08 EM-P",t:"SUV",p:"约17.98万起",e:1},{n:"900",t:"SUV",p:"约30.99万起",e:1}]},
+ {id:"jetour",name:"捷途",tag:"国产",origin:"中国",logo:"assets/logos/jetour.svg",intro:"奇瑞旗下\"旅行+\"品牌，旅行者方盒子热销。",models:[
+  {n:"旅行者",t:"SUV",p:"13.99-23.99万"}]},
+ {id:"wey",name:"魏牌",tag:"国产",origin:"中国",logo:"assets/logos/wey.png",intro:"长城高端品牌，蓝山主打大六座插混SUV。",models:[
+  {n:"蓝山",t:"SUV",p:"23.98万起",e:1},{n:"高山",t:"MPV",p:"33.18万起",e:1}]},
+ {id:"tank",name:"坦克",tag:"国产",origin:"中国",logo:"assets/logos/tank.svg",intro:"长城硬派越野品牌，方盒子造型辨识度极高。",models:[
+  {n:"300",t:"SUV",p:"19.98-24.48万"},{n:"400",t:"SUV",p:"24.98万起"},{n:"500",t:"SUV",p:"36.50万起"},
+  {n:"700",t:"SUV",p:"约42.80万起",e:1}]},
+ {id:"ora",name:"欧拉",tag:"国产",origin:"中国",logo:null,intro:"长城旗下纯电品牌，好猫复古造型深受女性喜爱。",models:[
+  {n:"好猫",t:"轿车",p:"6.98-9.98万",e:1},{n:"欧拉5",t:"SUV",p:"7.98万起",e:1},{n:"欧拉7",t:"轿车",p:"11.98万起",e:1},
+  {n:"芭蕾猫",t:"轿车",p:"14.98万起",e:1}]},
+ {id:"baojun",name:"宝骏",tag:"国产",origin:"中国",logo:"assets/logos/baojun.png",intro:"五菱旗下乘用品牌，悦也Plus是方盒子小电动。",models:[
+  {n:"悦也Plus",t:"SUV",p:"7.68-9.58万",e:1},{n:"云海",t:"SUV",p:"10.98-13.38万",e:1},{n:"享境",t:"轿车",p:"约12.58万起",e:1}]},
+ {id:"bestune",name:"奔腾",tag:"国产",origin:"中国",logo:"assets/logos/bestune.png",intro:"一汽自主乘用车品牌，小马是低价代步电车。",models:[
+  {n:"奔腾小马",t:"微型车",p:"3.79-4.59万",e:1},{n:"悦意03",t:"SUV",p:"7.98-11.99万",e:1},{n:"B70",t:"轿车",p:"约9.99-13.99万"}]},
+ {id:"beijing-offroad",name:"北京越野",tag:"国产",origin:"中国",logo:"assets/logos/baic.png",intro:"BJ40是国产硬派越野代表，方盒子造型经典。",models:[
+  {n:"BJ30",t:"SUV",p:"9.99-13.99万"},{n:"BJ40",t:"SUV",p:"14.58-22.98万"},{n:"BJ40增程",t:"SUV",p:"15.98万起",e:1},
+  {n:"BJ60",t:"SUV",p:"23.88-28.58万"}]},
+ {id:"maxus",name:"上汽大通",tag:"国产",origin:"中国",logo:"assets/logos/maxus.png",intro:"MPV与房车专业户，G50、G10常见于商务接待。",models:[
+  {n:"G50",t:"MPV",p:"约8.68-14.98万"},{n:"G10",t:"MPV",p:"约10.80万起"},{n:"大家9",t:"MPV",p:"约26.99万起",e:1}]},
+ {id:"venucia",name:"启辰",tag:"国产",origin:"中国",logo:"assets/logos/venucia.png",intro:"东风日产旗下自主品牌，主打高性价比家用。",models:[
+  {n:"大V",t:"SUV",p:"约9.98-12.88万"},{n:"VX6",t:"SUV",p:"约13.49万起",e:1}]},
+ /* ---------- 豪华 ---------- */
  {id:"mercedes-benz",name:"奔驰",tag:"豪华",origin:"德系",logo:"assets/logos/mercedes-benz.png",intro:"三叉星辉，豪华轿车的标杆，C/E/GLC是主力。",models:[
-  {n:"C级",t:"轿车",p:"29.99-34.56万"},{n:"E级",t:"轿车",p:"37.88-50.98万"},{n:"GLB",t:"SUV",p:"27.39万起"},{n:"GLC",t:"SUV",p:"35.18-46.28万"}]},
+  {n:"A级",t:"轿车",p:"约20.98万起"},{n:"C级",t:"轿车",p:"30.46-34.56万"},{n:"E级",t:"轿车",p:"37.88-50.98万"},
+  {n:"GLB",t:"SUV",p:"27.39-30.19万"},{n:"GLC",t:"SUV",p:"35.18-46.28万"},{n:"EQE",t:"轿车",p:"约47.80万起",e:1}]},
  {id:"bmw",name:"宝马",tag:"豪华",origin:"德系",logo:"assets/logos/bmw.png",intro:"蓝天白云，操控乐趣的代名词，双肾格栅一眼可辨。",models:[
-  {n:"3系",t:"轿车",p:"25.80-33.80万"},{n:"5系",t:"轿车",p:"36.80万起",note:"起售价含纯电i5"},{n:"X3",t:"SUV",p:"31.80万起"},{n:"X5",t:"SUV",p:"59.80-67.80万"}]},
+  {n:"3系",t:"轿车",p:"25.80-33.80万"},{n:"5系",t:"轿车",p:"36.80万起",note:"起售价含纯电i5"},{n:"i3",t:"轿车",p:"24.99-31.99万",e:1},
+  {n:"X1",t:"SUV",p:"约22.98万起"},{n:"X3",t:"SUV",p:"31.80万起"},{n:"iX1",t:"SUV",p:"22.80-26.80万",e:1},
+  {n:"iX3",t:"SUV",p:"26.99万起",e:1},{n:"X5",t:"SUV",p:"59.80-67.80万"}]},
  {id:"audi",name:"奥迪",tag:"豪华",origin:"德系",logo:"assets/logos/audi.png",intro:"四环科技感，A6L长期是商务行政标杆。",models:[
-  {n:"A4L",t:"轿车",p:"28.98-36.28万"},{n:"A6L",t:"轿车",p:"32.29-46.28万"},{n:"Q5L",t:"SUV",p:"30.98-39.98万"},{n:"Q4 e-tron",t:"SUV",p:"28.99-36.71万",e:1}]},
+  {n:"A3",t:"轿车",p:"16.59-20.99万"},{n:"A4L",t:"轿车",p:"28.98-36.28万"},{n:"A6L",t:"轿车",p:"32.29-46.28万"},
+  {n:"A7L",t:"轿车",p:"29.90万起"},{n:"Q3",t:"SUV",p:"约24.98万起"},{n:"Q5L",t:"SUV",p:"30.98-39.98万"},
+  {n:"Q4 e-tron",t:"SUV",p:"28.99-36.71万",e:1}]},
  {id:"tesla",name:"特斯拉",tag:"豪华",origin:"美系",logo:"assets/logos/tesla.png",intro:"纯电先行者，Model 3/Y已是街头最熟悉的绿牌。",models:[
-  {n:"Model 3",t:"轿车",p:"23.55-33.95万",e:1},{n:"Model Y",t:"SUV",p:"26.35-31.35万",e:1}]},
+  {n:"Model 3",t:"轿车",p:"23.55-33.95万",e:1},{n:"Model Y",t:"SUV",p:"26.35-36.90万",e:1}]},
  {id:"lexus",name:"雷克萨斯",tag:"豪华",origin:"日系",logo:"assets/logos/lexus.png",intro:"匠心工艺与免费保养政策，ES是销量担当。",models:[
   {n:"ES",t:"轿车",p:"29.99万起"},{n:"NX",t:"SUV",p:"35.59万起",e:1}]},
  {id:"volvo",name:"沃尔沃",tag:"豪华",origin:"北欧",logo:"assets/logos/volvo.png",intro:"安全是沃尔沃的信仰，北欧冷淡风独树一帜。",models:[
-  {n:"S60",t:"轿车",p:"30.69万起"},{n:"XC60",t:"SUV",p:"23.99-39.69万"}]},
+  {n:"S60",t:"轿车",p:"30.69万起"},{n:"S90",t:"轿车",p:"约40.69万起"},{n:"XC40",t:"SUV",p:"28.68-35.48万"},
+  {n:"XC60",t:"SUV",p:"23.99-39.69万"},{n:"XC90",t:"SUV",p:"63.89万起"},{n:"EX30",t:"SUV",p:"13.98-20.38万",e:1},
+  {n:"EX90",t:"SUV",p:"79.59万起",e:1}]},
  {id:"cadillac",name:"凯迪拉克",tag:"豪华",origin:"美系",logo:"assets/logos/cadillac.png",intro:"美式豪华与高性价比，CT5后驱操控有口碑。",models:[
-  {n:"CT5",t:"轿车",p:"27.97-34.59万"},{n:"XT5",t:"SUV",p:"35.27万起"},{n:"CT6",t:"轿车",p:"39.97万起"},{n:"锐歌LYRIQ",t:"SUV",p:"43.97万起",e:1}]},
- {id:"porsche",name:"保时捷",tag:"豪华",origin:"德系",logo:"assets/logos/porsche.png",intro:"跑车之王，Macan是不少人的入门保时捷。",models:[
-  {n:"Macan",t:"SUV",p:"57.80-85.80万"},{n:"Cayenne",t:"SUV",p:"约94.80万起"}]},
+  {n:"CT4",t:"轿车",p:"约21.97万起"},{n:"CT5",t:"轿车",p:"27.97-34.59万"},{n:"CT6",t:"轿车",p:"39.97万起"},
+  {n:"XT4",t:"SUV",p:"22.97-27.57万"},{n:"XT5",t:"SUV",p:"35.27万起"},{n:"锐歌LYRIQ",t:"SUV",p:"43.97万起",e:1}]},
+ {id:"porsche",name:"保时捷",tag:"豪华",origin:"德系",logo:"assets/logos/porsche.png",intro:"跑车之王，蛙眼大灯是最显眼的名片。",models:[
+  {n:"Macan",t:"SUV",p:"57.80-85.80万"},{n:"Cayenne",t:"SUV",p:"约94.80万起"},{n:"911",t:"轿车",p:"146.80-287.80万"},
+  {n:"Taycan",t:"轿车",p:"约89.80万起",e:1}]},
  {id:"lincoln",name:"林肯",tag:"豪华",origin:"美系",logo:"assets/logos/lincoln.png",intro:"美式大沙发，总统座驾的历史底蕴。",models:[
-  {n:"冒险家",t:"SUV",p:"23.58-34.58万"},{n:"航海家",t:"SUV",p:"30.58-46.88万"},{n:"林肯Z",t:"轿车",p:"23.58-36.58万"}]},
- {id:"roewe",name:"荣威",tag:"国产",origin:"中国",logo:"assets/logos/roewe.png",intro:"上汽自主品牌，RX5是互联网汽车鼻祖。",models:[
-  {n:"RX5",t:"SUV",p:"9.99-11.99万"}]},
- {id:"mg",name:"名爵",tag:"国产",origin:"中国",logo:"assets/logos/mg.png",intro:"英伦血统的自主品牌，主打年轻运动。",models:[
-  {n:"MG5",t:"轿车",p:"约6.79-9.89万"},{n:"MG4 EV",t:"轿车",p:"6.88-10.28万",e:1}]},
- {id:"lynk-and-co",name:"领克",tag:"国产",origin:"中国",logo:"assets/logos/lynk-and-co.png",intro:"吉利与沃尔沃共同打造的高端品牌，个性潮流。",models:[
-  {n:"03",t:"轿车",p:"12.18-42.03万",note:"区间含03+高性能版"}]},
- {id:"nio",name:"蔚来",tag:"新势力",origin:"中国",logo:"assets/logos/nio.png",intro:"换电服务独树一帜，国产高端纯电先行者。",models:[
-  {n:"ET5/ET5T",t:"轿车",p:"29.80万起",e:1},{n:"ES6",t:"SUV",p:"33.80万起",e:1},{n:"EC6",t:"SUV",p:"35.80万起",e:1}]},
- {id:"li-auto",name:"理想",tag:"新势力",origin:"中国",logo:"assets/logos/li-auto.png",intro:"增程\"奶爸车\"，家庭大六座SUV标杆。",models:[
-  {n:"L6",t:"SUV",p:"24.98万起",e:1},{n:"i6",t:"SUV",p:"24.98-26.98万",e:1},{n:"L7",t:"SUV",p:"31.98-37.98万",e:1},
-  {n:"L8",t:"SUV",p:"36.98-42.98万",e:1},{n:"L9",t:"SUV",p:"45.98万起",e:1}]},
- {id:"xpeng",name:"小鹏",tag:"新势力",origin:"中国",logo:"assets/logos/xpeng.png",intro:"智能驾驶见长，MONA系列把高阶智驾拉下神坛。",models:[
-  {n:"MONA M03",t:"轿车",p:"11.98-15.18万",e:1},{n:"G6",t:"SUV",p:"17.68万起",e:1},{n:"P7",t:"轿车",p:"20.38-30.18万",e:1},{n:"G9",t:"SUV",p:"24.88-27.88万",e:1}]},
- {id:"zeekr",name:"极氪",tag:"新势力",origin:"中国",logo:"assets/logos/zeekr.png",intro:"吉利高端纯电，猎装轿跑001成功出圈。",models:[
-  {n:"007",t:"轿车",p:"20.39-24.39万",e:1},{n:"001",t:"轿车",p:"26.98-36.50万",e:1},{n:"9X",t:"SUV",p:"46.59-59.99万",e:1}]},
- {id:"leapmotor",name:"零跑",tag:"新势力",origin:"中国",logo:"assets/logos/leapmotor.png",intro:"性价比卷王，C系列大空间低价。",models:[
-  {n:"C11",t:"SUV",p:"14.38-16.58万",e:1}]},
- {id:"xiaomi",name:"小米",tag:"新势力",origin:"中国",logo:"assets/logos/xiaomi.svg",intro:"雷军的造车答卷，SU7与YU7热度爆棚。",models:[
-  {n:"SU7",t:"轿车",p:"21.99-30.39万",e:1},{n:"YU7",t:"SUV",p:"23.35-38.99万",e:1}]},
- {id:"tank",name:"坦克",tag:"国产",origin:"中国",logo:"assets/logos/tank.svg",intro:"长城硬派越野品牌，方盒子造型辨识度极高。",models:[
-  {n:"300",t:"SUV",p:"19.98-24.48万"},{n:"400",t:"SUV",p:"24.98万起"},{n:"500",t:"SUV",p:"36.50万起"}]},
- {id:"wey",name:"魏牌",tag:"国产",origin:"中国",logo:"assets/logos/wey.png",intro:"长城高端品牌，蓝山主打大六座插混SUV。",models:[
-  {n:"蓝山",t:"SUV",p:"23.98万起",e:1},{n:"高山",t:"MPV",p:"33.18万起",e:1}]},
- {id:"skoda",name:"斯柯达",tag:"合资",origin:"捷克",logo:"assets/logos/skoda.png",intro:"捷克国民品牌，被视作大众的性价比平替。",models:[
-  {n:"柯米克GT",t:"SUV",p:"11.19万起"},{n:"柯迪亚克",t:"SUV",p:"17.79-26.99万"}]},
+  {n:"林肯Z",t:"轿车",p:"23.58-36.58万"},{n:"冒险家",t:"SUV",p:"23.58-34.58万"},{n:"航海家",t:"SUV",p:"30.58-46.88万"},
+  {n:"飞行家",t:"SUV",p:"约51.38万起"}]},
  {id:"infiniti",name:"英菲尼迪",tag:"豪华",origin:"日系",logo:"assets/logos/infiniti.png",intro:"日产高端品牌，QX50优雅耐看。",models:[
-  {n:"QX50",t:"SUV",p:"35.08-39.18万"}]},
- {id:"gac-group",name:"广汽传祺",tag:"国产",origin:"中国",logo:"assets/logos/gac-group.png",intro:"M8稳坐国产MPV头部，影豹运动出圈。",models:[
-  {n:"影豹",t:"轿车",p:"11.80-15.80万"},{n:"GS8",t:"SUV",p:"15.98万起"},{n:"M8",t:"MPV",p:"22.98万起"}]},
- {id:"jetour",name:"捷途",tag:"国产",origin:"中国",logo:"assets/logos/jetour.svg",intro:"奇瑞旗下\"旅行+\"品牌，旅行者方盒子热销。",models:[
-  {n:"旅行者",t:"SUV",p:"13.99-23.99万"}]}
+  {n:"QX50",t:"SUV",p:"35.08-39.18万"},{n:"QX60",t:"SUV",p:"约37.88万起"}]},
+ {id:"land-rover",name:"路虎",tag:"豪华",origin:"英系",logo:"assets/logos/land-rover.png",intro:"椭圆绿标，全地形豪华SUV的代名词。",models:[
+  {n:"发现运动版",t:"SUV",p:"约35.98万起"},{n:"揽胜极光L",t:"SUV",p:"约38.98万起"},{n:"发现",t:"SUV",p:"71.88万起"},
+  {n:"卫士",t:"SUV",p:"79.99-102.99万"},{n:"揽胜运动版",t:"SUV",p:"约95.80万起"},{n:"揽胜",t:"SUV",p:"141.20-371.90万"}]},
+ {id:"jaguar",name:"捷豹",tag:"豪华",origin:"英系",logo:"assets/logos/jaguar.png",intro:"跃豹立标英伦优雅，XEL/XFL终端优惠很大。",models:[
+  {n:"XEL",t:"轿车",p:"约29.98万起"},{n:"XFL",t:"轿车",p:"43.99-48.99万"},{n:"F-PACE",t:"SUV",p:"约47.80万起"}]},
+ {id:"mini",name:"MINI",tag:"豪华",origin:"英系",logo:"assets/logos/mini.png",intro:"宝马旗下英伦小车，圆眼圆灯复古造型过目不忘。",models:[
+  {n:"电动COOPER",t:"轿车",p:"16.38万起",e:1,note:"限时礼遇价"},{n:"ACEMAN",t:"SUV",p:"22.99-30.39万",e:1}]},
+ {id:"smart",name:"smart",tag:"豪华",origin:"中欧合资",logo:"assets/logos/smart.png",intro:"奔驰与吉利合资的纯电品牌，精灵系列圆润可爱。",models:[
+  {n:"精灵#1",t:"SUV",p:"15.29-17.29万",e:1},{n:"精灵#3",t:"SUV",p:"16.49-18.49万",e:1},{n:"精灵#5",t:"SUV",p:"21.99-29.99万",e:1}]},
+ {id:"genesis",name:"捷尼赛思",tag:"豪华",origin:"韩系",logo:"assets/logos/genesis.png",intro:"现代集团高端品牌，双线大灯辨识度高。",models:[
+  {n:"G70",t:"轿车",p:"约25.08万起"},{n:"G80",t:"轿车",p:"约29.98万起"},{n:"GV70",t:"SUV",p:"约28.98万起"},
+  {n:"GV80",t:"SUV",p:"约53.08万起"}]},
+ {id:"alfa-romeo",name:"阿尔法·罗密欧",tag:"豪华",origin:"意系",logo:"assets/logos/alfa-romeo.png",intro:"意大利运动老牌，倒三角中网一眼可辨。",models:[
+  {n:"Tonale",t:"SUV",p:"约29.88万起"},{n:"Giulia",t:"轿车",p:"约35.98万起"},{n:"Stelvio",t:"SUV",p:"约40.98万起"}]},
+ {id:"maserati",name:"玛莎拉蒂",tag:"豪华",origin:"意系",logo:"assets/logos/maserati.png",intro:"三叉戟车标，意式GT声浪迷人。",models:[
+  {n:"Grecale",t:"SUV",p:"57.88-101.68万"},{n:"GranTurismo",t:"轿车",p:"约146.60万起"},{n:"MC20",t:"轿车",p:"253.88-414.50万"}]},
+ {id:"bentley",name:"宾利",tag:"豪华",origin:"英系",logo:"assets/logos/bentley.png",intro:"飞翼B字标，英伦超豪华GT代表。",models:[
+  {n:"飞驰",t:"轿车",p:"253.00-403.60万"},{n:"欧陆GT",t:"轿车",p:"约292.50万起"},{n:"添越",t:"SUV",p:"291.80-437.60万"}]},
+ {id:"rolls-royce",name:"劳斯莱斯",tag:"豪华",origin:"英系",logo:"assets/logos/rolls-royce.png",intro:"双R与欢庆女神，汽车界的天花板。",models:[
+  {n:"古思特",t:"轿车",p:"503.00-577.00万"},{n:"幻影",t:"轿车",p:"847.00万起"},{n:"库里南",t:"SUV",p:"691.00-745.00万"},
+  {n:"闪灵",t:"轿车",p:"575.00万起",e:1}]},
+ {id:"lamborghini",name:"兰博基尼",tag:"豪华",origin:"意系",logo:"assets/logos/lamborghini.png",intro:"蛮牛金标，楔形超跑气场十足。",models:[
+  {n:"Urus",t:"SUV",p:"294.11-329.73万"},{n:"Revuelto",t:"轿车",p:"629.50万起"}]},
+ {id:"ferrari",name:"法拉利",tag:"豪华",origin:"意系",logo:"assets/logos/ferrari.png",intro:"跃马黄标，超跑世界的图腾。",models:[
+  {n:"Roma",t:"轿车",p:"276.20万起"},{n:"296",t:"轿车",p:"298.80-439.88万"},{n:"Purosangue",t:"SUV",p:"498.80万起"}]},
+ {id:"mclaren",name:"迈凯伦",tag:"豪华",origin:"英系",logo:"assets/logos/mclaren.png",intro:"F1血统的英国超跑，蝴蝶门是标志。",models:[
+  {n:"MCPura",t:"轿车",p:"237.00-270.00万"},{n:"Artura",t:"轿车",p:"248.80-278.80万",e:1,note:"插电混动"}]},
+ {id:"aston-martin",name:"阿斯顿·马丁",tag:"豪华",origin:"英系",logo:"assets/logos/aston-martin.png",intro:"007座驾，英伦优雅超跑。",models:[
+  {n:"DBX",t:"SUV",p:"约196.80万起"},{n:"DB12",t:"轿车",p:"268.80-461.60万"},{n:"DBS",t:"轿车",p:"400.80-410.80万"}]},
+ {id:"lotus",name:"路特斯",tag:"豪华",origin:"英系·中国",logo:"assets/logos/lotus.png",intro:"莲花跑车，吉利控股后全面电动化。",models:[
+  {n:"Emeya",t:"轿车",p:"53.80-96.30万",e:1},{n:"Eletre",t:"SUV",p:"55.80-95.30万",e:1},{n:"Emira",t:"轿车",p:"约90.28万起"}]},
+ {id:"yangwang",name:"仰望",tag:"豪华",origin:"中国",logo:"assets/logos/yangwang.svg",intro:"比亚迪百万级高端品牌，U8能原地掉头、应急浮水。",models:[
+  {n:"U7",t:"轿车",p:"65.80-88.80万",e:1},{n:"U8",t:"SUV",p:"100.80-109.80万",e:1},{n:"U8L",t:"SUV",p:"130.00-145.80万",e:1},
+  {n:"U9",t:"轿车",p:"180.00万起",e:1}]},
+ /* ---------- 新势力 ---------- */
+ {id:"nio",name:"蔚来",tag:"新势力",origin:"中国",logo:"assets/logos/nio.png",intro:"换电服务独树一帜，国产高端纯电先行者。",models:[
+  {n:"ET5/ET5T",t:"轿车",p:"29.80万起",e:1},{n:"ES6",t:"SUV",p:"33.80万起",e:1},{n:"EC6",t:"SUV",p:"35.80万起",e:1},
+  {n:"ES8",t:"SUV",p:"38.28-45.88万",e:1},{n:"ES9",t:"SUV",p:"49.80-62.80万",e:1}]},
+ {id:"onvo",name:"乐道",tag:"新势力",origin:"中国",logo:null,intro:"蔚来子品牌，可换电、可租电池，主打家庭市场。",models:[
+  {n:"L60",t:"SUV",p:"19.28-25.48万",e:1,note:"电池租用15.38万起"},{n:"L90",t:"SUV",p:"26.58-29.98万",e:1}]},
+ {id:"firefly",name:"萤火虫",tag:"新势力",origin:"中国",logo:null,intro:"蔚来第三品牌firefly，精品纯电小车。",models:[
+  {n:"萤火虫",t:"微型车",p:"11.98-15.28万",e:1}]},
+ {id:"li-auto",name:"理想",tag:"新势力",origin:"中国",logo:"assets/logos/li-auto.png",intro:"增程\"奶爸车\"开创者，i系列为纯电新线。",models:[
+  {n:"L6",t:"SUV",p:"24.98万起",e:1},{n:"i6",t:"SUV",p:"24.98万",e:1},{n:"L7",t:"SUV",p:"31.98-37.98万",e:1},
+  {n:"i8",t:"SUV",p:"30.98-33.98万",e:1},{n:"L8",t:"SUV",p:"36.98-42.98万",e:1},{n:"L9",t:"SUV",p:"45.98万起",e:1},
+  {n:"MEGA",t:"MPV",p:"约52.98万起",e:1}]},
+ {id:"xpeng",name:"小鹏",tag:"新势力",origin:"中国",logo:"assets/logos/xpeng.png",intro:"智能驾驶见长，MONA系列把高阶智驾拉下神坛。",models:[
+  {n:"MONA M03",t:"轿车",p:"11.98-15.18万",e:1},{n:"P7+",t:"轿车",p:"18.68万起",e:1},{n:"P7",t:"轿车",p:"20.38-30.18万",e:1},
+  {n:"G6",t:"SUV",p:"17.68-18.68万",e:1},{n:"G7",t:"SUV",p:"19.58万起",e:1},{n:"G9",t:"SUV",p:"24.88-27.88万",e:1},
+  {n:"X9",t:"MPV",p:"30.98万起",e:1}]},
+ {id:"zeekr",name:"极氪",tag:"新势力",origin:"中国",logo:"assets/logos/zeekr.png",intro:"吉利高端纯电，猎装轿跑001成功出圈。",models:[
+  {n:"007",t:"轿车",p:"20.39-24.39万",e:1},{n:"001",t:"轿车",p:"26.98万起",e:1},{n:"7X",t:"SUV",p:"22.98-26.98万",e:1},
+  {n:"8X",t:"SUV",p:"35.68-39.18万",e:1},{n:"9X",t:"SUV",p:"46.59-59.99万",e:1},{n:"009",t:"MPV",p:"43.98-46.98万",e:1}]},
+ {id:"leapmotor",name:"零跑",tag:"新势力",origin:"中国",logo:"assets/logos/leapmotor.png",intro:"性价比卷王，C系列大空间低价。",models:[
+  {n:"T03",t:"微型车",p:"约4.99-6.99万",e:1},{n:"A10",t:"轿车",p:"6.58-9.28万",e:1},{n:"B01",t:"轿车",p:"约8.98-11.98万",e:1},
+  {n:"C10",t:"SUV",p:"约12.88-16.88万",e:1},{n:"C11",t:"SUV",p:"14.38-16.58万",e:1},{n:"C16",t:"SUV",p:"约15.58-18.98万",e:1}]},
+ {id:"xiaomi",name:"小米",tag:"新势力",origin:"中国",logo:"assets/logos/xiaomi.svg",intro:"雷军的造车答卷，SU7与YU7热度爆棚。",models:[
+  {n:"SU7",t:"轿车",p:"21.99-30.39万",e:1},{n:"YU7",t:"SUV",p:"25.35-32.99万",e:1}]},
+ {id:"aito",name:"问界",tag:"新势力",origin:"中国",logo:"assets/logos/aito.svg",intro:"鸿蒙智行销量担当，华为智驾+智选车模式代表。",models:[
+  {n:"M5",t:"SUV",p:"22.98-24.98万",e:1},{n:"M7",t:"SUV",p:"24.98-32.98万",e:1},{n:"M8",t:"SUV",p:"35.98-44.98万",e:1},
+  {n:"M9",t:"SUV",p:"46.98-56.98万",e:1}]},
+ {id:"luxeed",name:"智界",tag:"新势力",origin:"中国",logo:null,intro:"华为与奇瑞合作的鸿蒙智行品牌，R7轿跑SUV热销。",models:[
+  {n:"S7",t:"轿车",p:"22.98-32.98万",e:1},{n:"R7",t:"SUV",p:"25.98-33.98万",e:1}]},
+ {id:"deepal",name:"深蓝",tag:"新势力",origin:"中国",logo:null,intro:"长安旗下新能源品牌，S05/S07主打年轻家庭。",models:[
+  {n:"S05",t:"SUV",p:"11.99-17.99万",e:1},{n:"SL03",t:"轿车",p:"约13.99万起",e:1},{n:"L07",t:"轿车",p:"14.59-16.59万",e:1},
+  {n:"S07",t:"SUV",p:"15.59-17.69万",e:1},{n:"G318",t:"SUV",p:"18.98-23.98万",e:1},{n:"S09",t:"SUV",p:"25.99万起",e:1}]},
+ {id:"avatr",name:"阿维塔",tag:"新势力",origin:"中国",logo:"assets/logos/avatr.svg",intro:"长安×华为×宁德时代三方打造，设计前卫。",models:[
+  {n:"06",t:"轿车",p:"20.99-26.99万",e:1},{n:"07",t:"SUV",p:"21.99-28.99万",e:1},{n:"11",t:"SUV",p:"约27.99万起",e:1},
+  {n:"12",t:"轿车",p:"26.99万起",e:1,note:"顶配皇家剧院版70万"}]},
+ {id:"voyah",name:"岚图",tag:"新势力",origin:"中国",logo:null,intro:"东风旗下高端新能源，梦想家是MPV热门。",models:[
+  {n:"知音",t:"SUV",p:"21.29万起",e:1},{n:"追光",t:"轿车",p:"约25.28万起",e:1},{n:"FREE",t:"SUV",p:"约26.69万起",e:1},
+  {n:"梦想家",t:"MPV",p:"32.99-70.99万",e:1}]},
+ {id:"im-motors",name:"智己",tag:"新势力",origin:"中国",logo:null,intro:"上汽与阿里合创，灵蜥数字底盘是招牌。",models:[
+  {n:"L6",t:"轿车",p:"20.99-30.59万",e:1},{n:"LS6",t:"SUV",p:"20.29-26.49万",e:1},{n:"LS8",t:"SUV",p:"24.98-31.18万",e:1},
+  {n:"LS9",t:"SUV",p:"33.28-37.98万",e:1},{n:"L7",t:"轿车",p:"29.99万起",e:1}]},
+ {id:"denza",name:"腾势",tag:"新势力",origin:"中国",logo:null,intro:"比亚迪高端品牌，D9长期霸榜新能源MPV。",models:[
+  {n:"Z9",t:"轿车",p:"25.58万起",e:1},{n:"N7",t:"SUV",p:"约23.98万起",e:1},{n:"D9",t:"MPV",p:"32.98-46.98万",e:1},
+  {n:"N9",t:"SUV",p:"38.98万起",e:1}]},
+ {id:"fang-cheng-bao",name:"方程豹",tag:"新势力",origin:"中国",logo:null,intro:"比亚迪硬派越野品牌，豹5和钛系列方盒子热销。",models:[
+  {n:"钛3",t:"SUV",p:"14.38-16.98万",e:1},{n:"钛7",t:"SUV",p:"17.98-23.98万",e:1},{n:"豹5",t:"SUV",p:"25.98-30.58万",e:1},
+  {n:"钛9",t:"SUV",p:"27.99-32.99万",e:1},{n:"豹8",t:"SUV",p:"41.98万起",e:1}]},
+ {id:"aion",name:"埃安",tag:"新势力",origin:"中国",logo:null,intro:"广汽纯电品牌，AION Y是网约车与家用两开花。",models:[
+  {n:"AION UT",t:"微型车",p:"约8.98-10.98万",e:1},{n:"AION RT",t:"轿车",p:"9.98-12.88万",e:1},{n:"AION S",t:"轿车",p:"约11.88万起",e:1},
+  {n:"AION Y",t:"SUV",p:"9.98-14.58万",e:1},{n:"AION V",t:"SUV",p:"10.98-14.18万",e:1}]},
+ {id:"hyper",name:"昊铂",tag:"新势力",origin:"中国",logo:null,intro:"广汽埃安高端品牌，HL大六座SUV配置拉满。",models:[
+  {n:"GT",t:"轿车",p:"约20.39万起",e:1},{n:"HT",t:"SUV",p:"18.99-22.99万",e:1},{n:"S600",t:"轿车",p:"19.99-22.69万",e:1},
+  {n:"A800",t:"轿车",p:"18.98-29.98万",e:1},{n:"HL",t:"SUV",p:"26.98-31.98万",e:1}]},
+ {id:"neta",name:"哪吒",tag:"新势力",origin:"中国",logo:null,intro:"曾经的新势力销量冠军，X/L主打10万级市场。",models:[
+  {n:"哪吒X",t:"SUV",p:"8.98-12.48万",e:1},{n:"哪吒L",t:"SUV",p:"约12.99万起",e:1},{n:"哪吒S",t:"轿车",p:"约15.48万起",e:1}]},
+ {id:"arcfox",name:"极狐",tag:"新势力",origin:"中国",logo:"assets/logos/arcfox.png",intro:"北汽新能源高端品牌，阿尔法S5性价比突出。",models:[
+  {n:"考拉S",t:"SUV",p:"9.98-10.98万",e:1},{n:"阿尔法S5",t:"轿车",p:"10.48-17.38万",e:1},{n:"阿尔法T5",t:"SUV",p:"11.38-15.88万",e:1},
+  {n:"阿尔法T7",t:"SUV",p:"13.68-15.38万",e:1},{n:"问道V9",t:"SUV",p:"19.48万起",e:1}]}
 ];
 
 /* ===== 状态 ===== */
@@ -326,6 +480,11 @@ function brandRange(b){
     maxs.push(mm ? parseFloat(mm[2]) : parseFloat((s.match(/(\d+(?:\.\d+)?)/)||[])[1]||0));
   });
   return [Math.min(...mins), Math.max(...maxs)];
+}
+function logoHTML(b){
+  return b.logo
+    ? `<img src="${b.logo}" alt="${b.name}车标" data-fb="${b.name[0]}">`
+    : `<b class="logo-txt">${b.name[0]}</b>`;
 }
 function filteredBrands(){
   const q = state.q.trim().toLowerCase();
@@ -357,7 +516,7 @@ function renderGrid(){
     const r = mn===mx ? fmt(mn)+"万起" : fmt(mn)+"-"+fmt(mx)+"万";
     return `<button class="brand-card" data-id="${b.id}">
       <span class="brand-tag">${b.tag}</span>
-      <div class="brand-logo"><img src="${b.logo}" alt="${b.name}车标" loading="lazy"></div>
+      <div class="brand-logo">${logoHTML(b)}</div>
       <div class="brand-name">${b.name}</div>
       <div class="brand-meta">${b.models.length}款车型 · ${r}</div>
     </button>`;
@@ -372,9 +531,12 @@ function renderDetail(id){
   const b = BRANDS.find(x=>x.id===id);
   if(!b){ location.hash = ""; return; }
   $("#detail-title").textContent = b.name;
+  const [,bmx] = brandRange(b);
+  const scale = Math.max(100, Math.ceil(bmx/50)*50);
+  const mid = scale/2;
   const modelsHtml = b.models.map(m=>{
     const ev = m.e ? `<span class="m-badge ev">新能源</span>` : "";
-    const pct = Math.min(priceMin(m.p),100);
+    const pct = Math.min(priceMin(m.p)/scale*100, 100);
     return `<div class="model-row">
       <div class="model-line">
         <div>
@@ -387,13 +549,13 @@ function renderDetail(id){
         <div class="price-fill" style="width:${pct}%"></div>
         <div class="price-dot" style="left:${pct}%"></div>
       </div>
-      <div class="price-scale"><span>0</span><span>50万</span><span>100万</span></div>
+      <div class="price-scale"><span>0</span><span>${fmt(mid)}万</span><span>${fmt(scale)}万</span></div>
       ${m.note?`<div class="model-note">${m.note}</div>`:""}
     </div>`;
   }).join("");
   $("#brand-detail").innerHTML = `
     <div class="hero">
-      <div class="hero-logo"><img src="${b.logo}" alt="${b.name}车标"></div>
+      <div class="hero-logo">${logoHTML(b)}</div>
       <div>
         <div class="hero-name">${b.name}</div>
         <div class="hero-tags"><span class="hero-tag">${b.tag}</span><span class="hero-tag blue">${b.origin}</span></div>
@@ -441,6 +603,16 @@ document.addEventListener("click", e=>{
     $("#search-input").focus();
   }
 });
+/* 车标加载失败时降级为文字徽标 */
+document.addEventListener("error", e=>{
+  const t = e.target;
+  if(t && t.tagName==="IMG" && t.dataset.fb){
+    const s = document.createElement("b");
+    s.className = "logo-txt";
+    s.textContent = t.dataset.fb;
+    t.replaceWith(s);
+  }
+}, true);
 $("#search-input").addEventListener("input", e=>{
   state.q = e.target.value;
   renderGrid();
